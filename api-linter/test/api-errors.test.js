@@ -6,6 +6,7 @@ const { retrieveDocument, setupSpectral } = require('@jamietanna/spectral-test-h
 const {
   resultsForSeverity,
   getSpecFilePath,
+  assertOnlyErrors,
   assertOnlyWarnings,
   assertOnlyInfos
 } = require('./base.js');
@@ -54,16 +55,27 @@ test('SHOULD use the most specific HTTP status code when returning errors', asyn
   });
 });
 
+test('API SHOULD report problems with an errors object', async () => {
+  const specFilePath = getSpecFilePath(path, '304.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  //Problem in line:91
+  const warnings = resultsForSeverity(results, 'Warning');
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0].code).toBe('Siemens-API-[304]');
+});
+
 test('Error object SHOULD be represented according to the defined structure fields', async () => {
   const specFilePath = getSpecFilePath(path, '305.1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
   spectral.run(document).then(results => {
     //Problem in line:110
-    const warnings = resultsForSeverity(results, 'Warning');
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0].code).toBe('Siemens-API-[305]-1');
-    assertOnlyWarnings(results);
+    const errors = resultsForSeverity(results, 'Error');
+    expect(errors).toHaveLength(1);
+    expect(errors[0].code).toBe('Siemens-API-[305]-1');
+    assertOnlyErrors(results);
   });
 });
 

@@ -2,7 +2,8 @@
  * Copyright Siemens 2026.
  * SPDX-License-Identifier: MIT
  */
-const jp = require('jsonpath');
+import { effectiveParameters } from './lib/effective-parameters.js';
+import jp from 'jsonpath';
 
 const isCollectionResponse = schema => {
   var props = jp.query(schema, '$.properties.data');
@@ -60,18 +61,18 @@ const followIndexBasedStrategies = requestQueryParameters => {
   );
 };
 
-export default (targetValue, options) => {
+export default (targetValue, options, context) => {
   //valid only targetValue using pagination
-  var requestQueryParameters = jp.query(targetValue, "$.parameters[?(@.in=='query')]");
+  var requestQueryParameters = effectiveParameters(targetValue, context).filter(
+    param => param.in === 'query'
+  );
   if (
     requestQueryParameters.length > 0 &&
     (followCursorBasedStrategies(requestQueryParameters) ||
       followOffsetBasedStrategies(requestQueryParameters) ||
       followIndexBasedStrategies(requestQueryParameters))
   ) {
-    var response = jp.query(targetValue, '$.responses..schema');
-    if (response.length > 0) {
-      var responseSchema = response[0];
+    for (const responseSchema of jp.query(targetValue, '$.responses..schema')) {
       //optionA: A server MAY provide links to traverse a paginated data set
       //optionB: Pagination links SHOULD appear in the top-level links object.
       //optionC: Pagination links MUST preserve sorting and filtering.

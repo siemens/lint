@@ -1,0 +1,24 @@
+openapi: 3.0.1
+info:
+  title: Security schemes
+  version: 1.0.0
+security:
+  - bearerAuth: []
+paths:
+  /rooms:
+    get:
+      responses:
+        '200':
+          description: Ok
+  /public:
+    get:
+      security: []
+      responses:
+        '200':
+          description: Ok
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

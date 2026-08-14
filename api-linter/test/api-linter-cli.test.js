@@ -66,3 +66,37 @@ describe('api-linter CLI external $ref behaviour', () => {
     expect(fs.existsSync(reportWithout)).toBe(true);
   });
 });
+
+describe('api-linter CLI without --resolve', () => {
+  const reportFile = path.join(__dirname, 'tmp-report-external-schemas.html');
+  const jsonFile = path.join(__dirname, 'tmp-result-external-schemas.json');
+
+  afterAll(() => {
+    [reportFile, jsonFile].forEach(f => {
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    });
+  });
+
+  test('skips schemas behind unresolved external refs', () => {
+    const { status } = spawnSync(
+      'node',
+      [
+        cli,
+        '--specPath',
+        path.join(__dirname, 'testdata', 'refs', 'external-schemas.yml'),
+        '--rulesetPath',
+        path.join(__dirname, '..', 'rulesets', 'siemens-api-media-type.yml'),
+        '--consoleSeverity',
+        'hint',
+        '--outputFilename',
+        reportFile,
+        '--jsonFile',
+        jsonFile
+      ],
+      { encoding: 'utf8' }
+    );
+
+    expect(status).toBe(0);
+    expect(JSON.parse(fs.readFileSync(jsonFile, 'utf8'))).toHaveLength(0);
+  });
+});

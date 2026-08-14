@@ -2,17 +2,17 @@
  * Copyright Siemens 2026.
  * SPDX-License-Identifier: MIT
  */
-const { pattern } = require('@stoplight/spectral-functions');
+import { effectiveParameters } from './functions/lib/effective-parameters.js';
+import { pattern } from '@stoplight/spectral-functions';
 
-const apiVersioning = global.apiVersioning;
-const hasPropertyValue = (targetVal, options) => {
+const apiVersioning = global.apiVersioning ?? 'ignore';
+const hasHeaderParameter = (targetVal, options, context) => {
   const results = [];
-  var exist = false;
-  for (const param of targetVal) {
-    if (param[options['property']] === options['value']) {
-      exist = true;
-    }
-  }
+  const exist = effectiveParameters(targetVal, context).some(
+    param =>
+      param.in === 'header' &&
+      String(param[options.property]).toLowerCase() === options.value.toLowerCase()
+  );
   if (!exist) {
     results.push({
       message:
@@ -22,17 +22,48 @@ const hasPropertyValue = (targetVal, options) => {
   return results;
 };
 
-const hasProperty = (targetVal, options) => {
-  const results = [];
+const semanticVersion =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+
+const headerExamples = (header, schema) =>
+  [
+    header.example,
+    schema?.example,
+    ...(schema?.enum ?? []),
+    ...Object.values(header.examples ?? {}).map(example => example?.value)
+  ].filter(value => value !== undefined);
+
+const hasSemanticVersionHeader = (targetVal, options) => {
   if (typeof targetVal['headers'] == 'undefined') {
-    results.push({ message: 'Response should have headers for Api-Version' });
-  } else if (typeof targetVal['headers'][options['property']] == 'undefined') {
-    results.push({
-      message:
-        "A header with full semantic version value MUST be returned in the response with 'Api-Version: <MAJOR>.<MINOR>.<PATCH>'"
-    });
+    return [{ message: 'Response should have headers for Api-Version' }];
   }
-  return results;
+  const name = Object.keys(targetVal.headers).find(
+    key => key.toLowerCase() === options.property.toLowerCase()
+  );
+  if (name === undefined) {
+    return [
+      {
+        message:
+          "A header with full semantic version value MUST be returned in the response with 'Api-Version: <MAJOR>.<MINOR>.<PATCH>'"
+      }
+    ];
+  }
+  const header = targetVal.headers[name] ?? {};
+  const schema = header.schema ?? Object.values(header.content ?? {})[0]?.schema;
+  if (schema?.type !== 'string') {
+    return [{ message: `The response header ${name} MUST be a string with a semantic version.` }];
+  }
+  const invalidExamples = headerExamples(header, schema).filter(
+    value => !semanticVersion.test(String(value))
+  );
+  if (invalidExamples.length > 0) {
+    return [
+      {
+        message: `The response header ${name} MUST contain a semantic version, but ${invalidExamples.map(value => `'${value}'`).join(', ')} is not one.`
+      }
+    ];
+  }
+  return [];
 };
 
 var ruleset = {};
@@ -52,8 +83,8 @@ switch (apiVersioning) {
         then: {
           function: pattern,
           functionOptions: {
-            match: '/[\\.|\\/|](v)?[0-9]+/i',
-            notMatch: '/[\\.|\\/|](v)?[0-9]+\\.[0-9]+/i'
+            match: /\/(v)?\d+(\/|$)/i,
+            notMatch: /\/(v)?\d+\.\d+(\/|$)/i
           }
         }
       }
@@ -62,15 +93,15 @@ switch (apiVersioning) {
   case 'header':
     ruleset.rules = {
       'Siemens-API-[200.2]': {
-        message: '{{message}}',
+        message: '{{error}}',
         description:
           'A request HTTP header e.g., Api-Version Should be supported to allow client to specify the version.',
         documentationUrl:
           'https://developer.siemens.com/guidelines/api-guidelines/rest/versioning.html#versioningrule200.2',
         severity: 'error',
-        given: ['$.paths[*]..parameters'],
+        given: ['$.paths[*][get,put,post,delete,options,head,patch,trace]'],
         then: {
-          function: hasPropertyValue,
+          function: hasHeaderParameter,
           functionOptions: {
             property: 'name',
             value: 'Api-Version'
@@ -84,7 +115,7 @@ switch (apiVersioning) {
 }
 if (apiVersioning == 'url' || apiVersioning == 'header') {
   ruleset.rules['Siemens-API-[201]'] = {
-    message: '{{message}}',
+    message: '{{error}}',
     description:
       "A header with full semantic version value SHOULD be returned in the response with 'Api-Version: <MAJOR>.<MINOR>.<PATCH>'",
     documentationUrl:
@@ -92,7 +123,7 @@ if (apiVersioning == 'url' || apiVersioning == 'header') {
     severity: 'warn',
     given: ['$.paths..responses[?(@.content)]'],
     then: {
-      function: hasProperty,
+      function: hasSemanticVersionHeader,
       functionOptions: {
         property: 'Api-Version'
       }

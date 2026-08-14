@@ -1,0 +1,28 @@
+openapi: 3.0.1
+info:
+  title: Lowercase conditional header
+  version: 1.0.0
+paths:
+  /rooms/{id}:
+    put:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: if-match
+          in: header
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+      responses:
+        '200':
+          description: Ok

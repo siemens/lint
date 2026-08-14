@@ -109,3 +109,20 @@ test('Server MAY provide pagination meta information to the client [601.3.1].', 
     assertOnlyInfos(results);
   });
 });
+
+test('Pagination parameters inherited from the Path Item are considered', async () => {
+  const specFilePath = getSpecFilePath(path, '601-path-level.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[601]')).toHaveLength(0);
+  expect(results.filter(r => r.code === 'Siemens-API-[601.1.1]')).toHaveLength(1);
+});
+
+test('All response schemas are checked for pagination', async () => {
+  const specFilePath = getSpecFilePath(path, '601-error-response-first.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[601]')).toHaveLength(1);
+});

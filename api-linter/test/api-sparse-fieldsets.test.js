@@ -19,3 +19,19 @@ test('API MAY provide projection of fieldset in response', async () => {
     assertOnlyInfos(results);
   });
 });
+
+test('A fields parameter inherited from the Path Item is considered', async () => {
+  const specFilePath = getSpecFilePath(path, '500-path-level.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[500]')).toHaveLength(0);
+});
+
+test('Collections in later response representations are considered', async () => {
+  const specFilePath = getSpecFilePath(path, '500-multiple-responses.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[500]')).toHaveLength(1);
+});

@@ -37,3 +37,11 @@ test('The query parameter filter SHOULD be used to filter or query data', async 
     assertOnlyInfos(results);
   });
 });
+
+test('Query parameters inherited from the Path Item count towards the limit', async () => {
+  const specFilePath = getSpecFilePath(path, '400-path-level.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.map(r => r.code)).toEqual(['Siemens-API-[400]', 'Siemens-API-[401]']);
+});

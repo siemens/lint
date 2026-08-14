@@ -7,7 +7,7 @@ rules:
     description: An API provider SHOULD NOT support more than 4 parameters at once for selecting resources
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/filtering.html#queryingrule400
     severity: hint
-    given: $.paths..get.parameters
+    given: $.paths[*].get
     then:
       function: query-parameters-length
       functionOptions:
@@ -18,7 +18,7 @@ rules:
     description: The query parameter filter SHOULD be used to filter or query data
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/filtering.html#queryingrule401
     severity: hint
-    given: $.paths..get.parameters
+    given: $.paths[*].get
     then:
       function: query-parameters-length
       functionOptions:

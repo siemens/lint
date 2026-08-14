@@ -1,0 +1,25 @@
+openapi: 3.0.1
+info:
+  title: Collection in a later response representation
+  version: 1.0.0
+paths:
+  /rooms:
+    get:
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/vnd.siemens.summary+json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object

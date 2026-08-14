@@ -1,0 +1,32 @@
+openapi: 3.0.1
+info:
+  title: Unresolved external references
+  version: 1.0.0
+paths:
+  /rooms:
+    get:
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: './not-resolved.yml#/RoomsResponse'
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: './not-resolved.yml#/RoomRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: './not-resolved.yml#/Room'
+                  meta:
+                    $ref: './not-resolved.yml#/Meta'

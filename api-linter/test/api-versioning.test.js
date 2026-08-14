@@ -68,3 +68,47 @@ test("A header with full semantic version value SHOULD be returned in the respon
     assertOnlyWarnings(results);
   });
 });
+
+test('Every operation MUST support the Api-Version request header, including inherited ones', async () => {
+  global.apiVersioning = 'header';
+  const specFilePath = getSpecFilePath(path, '200-2-effective-parameters.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  const errors = results.filter(r => r.code === 'Siemens-API-[200.2]');
+  expect(errors.map(e => e.path.join('.'))).toEqual(['paths./query.get', 'paths./missing.get']);
+});
+
+test('Semantic versioning MUST be used for string versions', async () => {
+  global.apiVersioning = 'ignore';
+  const specFilePath = getSpecFilePath(path, 'semantic-versioning-string.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.map(r => r.code)).toEqual(['Semantic-Versioning-[2.0.0]']);
+});
+
+test('Semantic versions MAY contain pre-release and build metadata', async () => {
+  global.apiVersioning = 'ignore';
+  const specFilePath = getSpecFilePath(path, 'semantic-versioning-valid.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results).toHaveLength(0);
+});
+
+test('The Api-Version response header MUST contain a semantic version', async () => {
+  global.apiVersioning = 'header';
+  const specFilePath = getSpecFilePath(path, '201-header-values.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  const warnings = results.filter(r => r.code === 'Siemens-API-[201]');
+  expect(warnings.map(w => [w.path[1], w.message])).toEqual([
+    ['/integer', 'The response header Api-Version MUST be a string with a semantic version.'],
+    [
+      '/example',
+      "The response header api-version MUST contain a semantic version, but '1.2' is not one."
+    ]
+  ]);
+});

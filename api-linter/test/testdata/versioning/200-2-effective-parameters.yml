@@ -1,0 +1,30 @@
+openapi: 3.0.1
+info:
+  title: Effective Api-Version header
+  version: 1.0.0
+paths:
+  /inherited:
+    parameters:
+      - name: Api-Version
+        in: header
+        schema:
+          type: string
+    get:
+      responses:
+        '200':
+          description: Ok
+  /query:
+    get:
+      parameters:
+        - name: Api-Version
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ok
+  /missing:
+    get:
+      responses:
+        '200':
+          description: Ok

@@ -1,0 +1,46 @@
+openapi: 3.0.1
+info:
+  title: Api-Version response header values
+  version: 1.0.0
+paths:
+  /integer:
+    get:
+      responses:
+        '200':
+          description: Ok
+          headers:
+            Api-Version:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+  /example:
+    get:
+      responses:
+        '200':
+          description: Ok
+          headers:
+            api-version:
+              schema:
+                type: string
+                example: '1.2'
+          content:
+            application/json:
+              schema:
+                type: object
+  /valid:
+    get:
+      responses:
+        '200':
+          description: Ok
+          headers:
+            Api-Version:
+              schema:
+                type: string
+                example: 1.2.3
+          content:
+            application/json:
+              schema:
+                type: object

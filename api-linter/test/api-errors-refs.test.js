@@ -10,7 +10,6 @@ const Parsers = require('@stoplight/spectral-parsers');
 const { setupSpectral } = require('@jamietanna/spectral-test-harness');
 
 const { resultsForSeverity } = require('./base.js');
-const { resolver } = require('@stoplight/spectral-ref-resolver');
 const path = require('path');
 
 const rulesetPath = 'test/testdata/refs/.spectral.yml';
@@ -18,8 +17,8 @@ const specFilePath = path.join(__dirname, 'testdata/refs', '300.yml'); // ABSOLU
 
 test('API MUST use official HTTP status codes as intended', async () => {
   // ───────────── arrange ─────────────
-  /* ── Spectral with resolver ── */
-  const spectral = await setupSpectral(rulesetPath, { resolver });
+  /* ── Spectral with its default resolver, which follows external refs ── */
+  const spectral = await setupSpectral(rulesetPath);
 
   /* ── Document with correct source (real path!) ── */
   const raw = fs.readFileSync(specFilePath, 'utf8');
@@ -28,7 +27,7 @@ test('API MUST use official HTTP status codes as intended', async () => {
   document.source = specFilePath;
 
   // ───────────── act ─────────────
-  const results = await spectral.run(document, { resolve: { external: true } });
+  const results = await spectral.run(document);
 
   // ───────────── assert ─────────────
   const errors = resultsForSeverity(results, 'Error');

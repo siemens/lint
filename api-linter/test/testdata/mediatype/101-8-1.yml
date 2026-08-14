@@ -1,0 +1,22 @@
+openapi: 3.0.1
+info:
+  title: Field names
+  version: 1.0.0
+paths:
+  /rooms:
+    get:
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      x:
+                        type: string
+                      -x:
+                        type: string
