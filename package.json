@@ -28,6 +28,7 @@
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-prefer-arrow": "1.2.3",
     "eslint-plugin-tsdoc": "0.5.4",
+    "globals": "17.11.0",
     "husky": "9.1.7",
     "postcss-scss": "4.0.9",
     "prettier": "3.10.1",
