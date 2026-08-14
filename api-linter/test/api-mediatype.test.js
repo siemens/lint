@@ -14,7 +14,7 @@ const {
 const path = 'mediatype/';
 const rulesetPath = 'test/testdata/mediatype/.spectral.yml';
 
-test('Siemens Xcelerator recommends the media type application/json for exchanging data.', async () => {
+test('Siemens recommends the media type application/json for exchanging data.', async () => {
   const specFilePath = getSpecFilePath(path, '100.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
@@ -118,4 +118,31 @@ test('Resource names SHOULD be in lowercase with hyphen', async () => {
     //Problem in line:20, should be room-details
     assertOnlyWarnings(results);
   });
+});
+
+test('Composed schemas are validated as a whole', async () => {
+  const specFilePath = getSpecFilePath(path, 'composed-schemas.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results).toHaveLength(0);
+});
+
+test('Field names MAY consist of a single character', async () => {
+  const specFilePath = getSpecFilePath(path, '101-8-1.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  const errors = results.filter(r => r.code === 'Siemens-API-[101.8.1]');
+  expect(errors).toHaveLength(1);
+  expect(errors[0].path.at(-1)).toBe('-x');
+});
+
+test('The root type of a schema MUST be compliant with the OpenAPI types', async () => {
+  const specFilePath = getSpecFilePath(path, '101-4-1-root.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  const errors = results.filter(r => r.code === 'Siemens-API-[101.4.1]');
+  expect(errors.map(e => e.path.slice(-2).join('.'))).toEqual(['schema.type']);
 });

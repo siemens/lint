@@ -2,23 +2,37 @@
  * Copyright Siemens 2026.
  * SPDX-License-Identifier: MIT
  */
+import { effectiveParameters } from './functions/lib/effective-parameters.js';
+
 var apiSecurity = global.apiSecurity;
-const hasHeaderWithPropertyValue = (targetVal, options) => {
-  const results = [];
-  if (targetVal.parameters == null) {
-    results.push({ message: 'No request header parameters provided.' });
-    return results;
+
+const isBearerScheme = scheme =>
+  (scheme?.type === 'http' && String(scheme.scheme).toLowerCase() === 'bearer') ||
+  scheme?.type === 'oauth2' ||
+  scheme?.type === 'openIdConnect';
+
+const requiresBearerToken = (operation, options, context) => {
+  const document = context.documentInventory.resolved;
+  const securitySchemes = document?.components?.securitySchemes ?? {};
+  const requirements = operation.security ?? document?.security ?? [];
+  const usesBearerScheme = requirements.some(requirement =>
+    Object.keys(requirement ?? {}).some(name => isBearerScheme(securitySchemes[name]))
+  );
+  const hasAuthorizationHeader = effectiveParameters(operation, context).some(
+    param =>
+      param.in === 'header' &&
+      String(param.name).toLowerCase() === 'authorization' &&
+      param.required === true
+  );
+  if (!usesBearerScheme && !hasAuthorizationHeader) {
+    return [
+      {
+        message:
+          'A bearer token MUST be required via a security scheme (http bearer, oauth2 or openIdConnect) or a request header Authorization.'
+      }
+    ];
   }
-  var exist = false;
-  for (const param of targetVal.parameters) {
-    if (param[options['property']] === options['value'] && param['in'] === 'header') {
-      exist = true;
-    }
-  }
-  if (!exist) {
-    results.push({ message: 'A request header ' + options['value'] + ' MUST be supported.' });
-  }
-  return results;
+  return [];
 };
 
 var ruleset = {};
@@ -38,13 +52,9 @@ switch (apiSecurity.toLowerCase()) {
         documentationUrl:
           'https://developer.siemens.com/guidelines/api-guidelines/rest/security.html',
         severity: 'error',
-        given: ['$.paths.*'],
+        given: ['$.paths[*][get,put,post,delete,options,head,patch,trace]'],
         then: {
-          function: hasHeaderWithPropertyValue,
-          functionOptions: {
-            property: 'name',
-            value: 'Authorization'
-          }
+          function: requiresBearerToken
         }
       }
     };

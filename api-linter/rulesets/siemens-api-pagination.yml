@@ -9,7 +9,7 @@ rules:
     description: A server MAY provide links to traverse a paginated data set
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule600
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination
       functionOptions: A
@@ -19,7 +19,7 @@ rules:
     description: Pagination links SHOULD appear in the top-level links object.
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule600
     severity: warn
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination
       functionOptions: B
@@ -29,7 +29,7 @@ rules:
     description: Naming convention MUST be used for pagination keys
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule600
     severity: hint
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination
       functionOptions: D
@@ -39,7 +39,7 @@ rules:
     description: Pagination SHOULD be implemented using query parameters
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule601
     severity: warn
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination-strategies
 
@@ -48,7 +48,7 @@ rules:
     description: Server MAY provide pagination meta information to the client
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule601.1.1
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination-strategies-meta
       functionOptions: cursor
@@ -58,7 +58,7 @@ rules:
     description: Server MAY provide pagination meta information to the client
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule601.2.1
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination-strategies-meta
       functionOptions: offset
@@ -68,7 +68,7 @@ rules:
     description: Server MAY provide pagination meta information to the client
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule601.3.1
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination-strategies-meta
       functionOptions: index1
@@ -78,7 +78,7 @@ rules:
     description: Server MAY provide pagination meta information to the client
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/pagination.html#paginationrule601.3.1
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-pagination-strategies-meta
       functionOptions: index2

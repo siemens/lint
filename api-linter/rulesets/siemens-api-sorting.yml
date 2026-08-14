@@ -7,7 +7,7 @@ rules:
     description: API MAY provide projection of sort in response
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/sorting.html#sortingrule700
     severity: info
-    given: $.paths..get
+    given: $.paths[*].get
     then:
       function: get-resources-has-parameter
       functionOptions: sort

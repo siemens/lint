@@ -11,7 +11,7 @@ functions:
 rules:
   Siemens-API-[100]:
     message: SHOULD use JSON-based media types
-    description: Siemens Xcelerator recommends use either the media type application/json for exchanging data, or a more specific media type based on JSON.
+    description: Siemens recommends using either the media type application/json for exchanging data, or a more specific media type based on JSON.
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/media-type.html#mediatyperule100
     severity: info
     given: $.paths.*.*.responses.*.content.*~
@@ -52,7 +52,9 @@ rules:
     description: The data type MUST be compliant with the types defined in the OpenAPI specification
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/media-type.html#mediatyperule101.4.1
     severity: error
-    given: $.paths.*.*[responses,requestBody]..content..schema..properties..*..type
+    given:
+      - $.paths.*.*[responses,requestBody]..content..schema.type
+      - $.paths.*.*[responses,requestBody]..content..schema..properties..*..type
     then:
       function: pattern
       functionOptions:
@@ -105,7 +107,7 @@ rules:
     then:
       function: pattern
       functionOptions:
-        match: ^[a-zA-Z0-9][a-zA-Z0-9_-]*[a-zA-Z0-9]$
+        match: ^[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$
 
   Siemens-API-[101.9]:
     message: Resource names SHOULD be in lowercase with hyphen

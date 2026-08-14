@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 'use strict';
+import { schemaVariants } from './lib/composed-schema.js';
 
 const assertObjectSchema = schema => {
   var doc_structure = ['data', 'errors', 'meta', 'links'];
@@ -13,28 +14,15 @@ const assertObjectSchema = schema => {
       break;
     }
   }
-  if (!exist) {
+  if (!exist && !schema.$ref) {
     throw 'A response document SHOULD contain at least one of the following top-level members:data,errors,meta,links.';
-  }
-};
-
-const check = schema => {
-  const combinedSchemas = [
-    ...(schema.anyOf || []),
-    ...(schema.oneOf || []),
-    ...(schema.allOf || [])
-  ];
-  if (combinedSchemas.length > 0) {
-    combinedSchemas.filter(s => typeof s === 'object' && s !== null).forEach(check);
-  } else {
-    assertObjectSchema(schema);
   }
 };
 
 export default targetValue => {
   if (typeof targetValue !== 'object' || targetValue == null) return;
   try {
-    check(targetValue);
+    schemaVariants(targetValue).forEach(assertObjectSchema);
   } catch (ex) {
     return [
       {

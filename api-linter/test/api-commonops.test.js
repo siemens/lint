@@ -129,3 +129,35 @@ test('The API consumer MAY use conditional header information to solve concurren
     assertOnlyInfos(results);
   });
 });
+
+test('Supporting one of the conditional headers is sufficient', async () => {
+  const specFilePath = getSpecFilePath(path, '803-6-valid.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[803.6]')).toHaveLength(0);
+});
+
+test('A conditional header inherited from the Path Item is sufficient', async () => {
+  const specFilePath = getSpecFilePath(path, '803-6-path-level.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[803.6]')).toHaveLength(0);
+});
+
+test('Links of composed response schemas MUST contain self', async () => {
+  const specFilePath = getSpecFilePath(path, '800-4-composed.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[800.4]')).toHaveLength(1);
+});
+
+test('Conditional header names are case-insensitive', async () => {
+  const specFilePath = getSpecFilePath(path, '803-6-lowercase.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[803.6]')).toHaveLength(0);
+});

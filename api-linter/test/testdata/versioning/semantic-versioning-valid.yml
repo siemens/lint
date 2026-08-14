@@ -1,0 +1,5 @@
+openapi: 3.0.1
+info:
+  title: Valid semantic version
+  version: 1.2.3-rc.1+build.5
+paths: {}

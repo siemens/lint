@@ -2,11 +2,14 @@
  * Copyright Siemens 2026.
  * SPDX-License-Identifier: MIT
  */
-export default (targetValue, options) => {
+import { effectiveParameters } from './lib/effective-parameters.js';
+
+export default (targetValue, options, context) => {
   if (targetValue == null) return;
+  const queryParameters = effectiveParameters(targetValue, context).filter(r => r.in === 'query');
   var checkField = options.nameCheck != null;
-  var queryParameterCount = targetValue.filter(r => r.in === 'query').length;
-  var hasFilter = targetValue.filter(r => r.in === 'query' && r.name === 'filter').length > 0;
+  var queryParameterCount = queryParameters.length;
+  var hasFilter = queryParameters.some(r => r.name === 'filter');
   if (
     ((queryParameterCount > options.max && !hasFilter) ||
       (hasFilter && queryParameterCount - 1 > options.max)) &&

@@ -5,6 +5,8 @@
 'use strict';
 const { Command, Option } = require('commander');
 
+const severities = ['error', 'warn', 'info', 'hint'];
+
 exports.argument = () => {
   const program = new Command();
 
@@ -23,11 +25,15 @@ exports.argument = () => {
       },
       []
     )
-    .addOption(new Option('-f, --failSeverity <fail severity>', 'fail severity').default('warn'))
     .addOption(
-      new Option('-c, --consoleSeverity <console severity>', 'console output severity').default(
-        'warn'
-      )
+      new Option('-f, --failSeverity <fail severity>', 'fail severity')
+        .choices(severities)
+        .default('warn')
+    )
+    .addOption(
+      new Option('-c, --consoleSeverity <console severity>', 'console output severity')
+        .choices(severities)
+        .default('warn')
     )
     .addOption(
       new Option('-o, --outputFilename <output filename>', 'output filename').default(

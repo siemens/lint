@@ -1,0 +1,32 @@
+openapi: 3.0.1
+info:
+  title: Inherited query parameters
+  version: 1.0.0
+paths:
+  /rooms:
+    parameters:
+      - name: number
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      - name: sort
+        in: query
+        schema:
+          type: string
+      - name: field
+        in: query
+        schema:
+          type: string
+    get:
+      parameters:
+        - name: param
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ok

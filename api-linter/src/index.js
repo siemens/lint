@@ -5,13 +5,14 @@
  * SPDX-License-Identifier: MIT
  */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { join } = require('path');
 const process = require('process');
 const spectralCore = require('@stoplight/spectral-core');
 const Parsers = require('@stoplight/spectral-parsers');
 const spectralRuntime = require('@stoplight/spectral-runtime');
-const { resolver } = require('@stoplight/spectral-ref-resolver');
+const { httpAndFileResolver, Resolver } = require('@stoplight/spectral-ref-resolver');
 const { DiagnosticSeverity } = require('@stoplight/types');
 const { bundleAndLoadRuleset } = require('@stoplight/spectral-ruleset-bundler/with-loader');
 
@@ -76,6 +77,7 @@ const formatJSON = (rules, results) => {
     ruleResult.details = [];
     ruleResult.severity = rule.severity;
     ruleResult.hasDetails = false;
+    totalRuleCount++;
     if (rule.enabled) {
       ruleResult.success = true;
       ruleResult.enabled = true;
@@ -85,7 +87,6 @@ const formatJSON = (rules, results) => {
       enabledCount++;
       index++;
       data.push(ruleResult);
-      totalRuleCount++;
     }
   }
   var newResults = [];
@@ -174,49 +175,43 @@ const generateReport = jsonObj => {
 
 const linter = async (specFilePath, rulesetPath, followRefs) => {
   const myDocument = new Document(
-    fs.readFileSync(specFilePath, 'utf-8').trim(),
+    fs.readFileSync(specFilePath, 'utf-8'),
     Parsers.Yaml,
     specFilePath
   );
 
-  const spectral = new Spectral({ resolver });
-  let tempFilePath;
-  var isMultiRuleFiles = false;
+  // Without --resolve, external $refs are left untouched instead of being fetched.
+  const spectral = new Spectral({
+    resolver: followRefs ? httpAndFileResolver : new Resolver({ dereferenceRemote: false })
+  });
+  let tempDir;
+  let rulesetFilePath;
 
   if (rulesetPath.length > 1) {
-    isMultiRuleFiles = true;
     const masterRulesetContent = {
       extends: rulesetPath.map(file => path.resolve(file))
     };
     const contentString = yaml.dump(masterRulesetContent, { indent: 2 });
-    const tempDir = process.cwd();
-    const tempFileName = `.spectral-${Date.now()}.yaml`;
-    tempFilePath = path.join(tempDir, tempFileName);
-    fs.writeFileSync(tempFilePath, contentString, 'utf8');
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'api-linter-'));
+    rulesetFilePath = path.join(tempDir, '.spectral.yaml');
+    fs.writeFileSync(rulesetFilePath, contentString, 'utf8');
   } else {
-    tempFilePath = path.resolve(rulesetPath[0]);
+    rulesetFilePath = path.resolve(rulesetPath[0]);
   }
-  spectral.setRuleset(await bundleAndLoadRuleset(tempFilePath, { fs, fetch }));
-  var binded = {};
-
-  const runPromise = followRefs
-    ? spectral.run(myDocument, { resolve: true })
-    : spectral.run(myDocument);
-
-  await runPromise.then(results => {
-    binded.rules = spectral.ruleset.rules;
-    binded.results = results;
-  });
 
   try {
-    if (isMultiRuleFiles && fs.existsSync(tempFilePath)) {
-      fs.unlinkSync(tempFilePath);
+    spectral.setRuleset(await bundleAndLoadRuleset(rulesetFilePath, { fs, fetch }));
+    const results = await spectral.run(myDocument);
+    return { rules: spectral.ruleset.rules, results };
+  } finally {
+    if (tempDir) {
+      try {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      } catch {
+        console.error(`Remove temporary directory ${tempDir} failed. Please delete manually.`);
+      }
     }
-  } catch {
-    console.error(`Remove temporary file ${tempFilePath} failed. Please delete manually.`);
   }
-
-  return binded;
 };
 
 const severeEnoughToFail = (results, failSeverity) => {
@@ -313,7 +308,7 @@ linter(specFilePath, rulesetPath, resolveRefs).then(linterResult => {
       error =>
         `--------------------------------------------------
 ${getSeverityMsgMap()[error.severity]}:
-Line: [${error.range.start.line}:${error.range.start.character}-${error.range.end.line}:${error.range.end.character}]
+Line: [${error.range.start.line + 1}:${error.range.start.character + 1}-${error.range.end.line + 1}:${error.range.end.character + 1}]
 Path: [${error.path.join('.')}]
 Desc: [${error.code} ${error.message} ]`
     )

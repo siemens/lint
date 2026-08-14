@@ -2,7 +2,8 @@
  * Copyright Siemens 2026.
  * SPDX-License-Identifier: MIT
  */
-const jp = require('jsonpath');
+import { effectiveParameters } from './lib/effective-parameters.js';
+import jp from 'jsonpath';
 
 const isCollectionResponse = schema => {
   var props = jp.query(schema, '$.properties.data');
@@ -55,14 +56,14 @@ const followIndexBasedStrategies = requestQueryParameters => {
   );
 };
 
-export default targetValue => {
-  var responseSchema = jp.query(targetValue, '$.responses..schema');
-  if (responseSchema.length > 0) {
-    var schema = responseSchema[0];
+export default (targetValue, options, context) => {
+  for (const schema of jp.query(targetValue, '$.responses..schema')) {
     if (isCollectionResponse(schema) && hasTopLink(schema)) {
       var linkProps = jp.query(schema, '$.properties.links.properties');
       if (linkProps.filter(prob => hasPageLinkKeys(prob)).length > 0) {
-        var requestQueryParameters = jp.query(targetValue, "$.parameters[?(@.in=='query')]");
+        var requestQueryParameters = effectiveParameters(targetValue, context).filter(
+          param => param.in === 'query'
+        );
         if (
           requestQueryParameters.length == 0 ||
           !(

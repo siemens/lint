@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 'use strict';
-const jp = require('jsonpath');
+import jp from 'jsonpath';
 
 const checkSelf = link => {
   if (link['self'] == null) {
@@ -23,23 +23,10 @@ const assertLinkSchema = schema => {
   }
 };
 
-const check = schema => {
-  const combinedSchemas = [
-    ...(schema.anyOf || []),
-    ...(schema.oneOf || []),
-    ...(schema.allOf || [])
-  ];
-  if (combinedSchemas.length > 0) {
-    combinedSchemas.filter(s => typeof s === 'object' && s !== null).forEach(check);
-  } else {
-    assertLinkSchema(schema);
-  }
-};
-
 export default targetValue => {
   if (typeof targetValue !== 'object' || targetValue == null) return;
   try {
-    check(targetValue);
+    assertLinkSchema(targetValue);
   } catch (ex) {
     return [
       {

@@ -1,0 +1,33 @@
+openapi: 3.0.1
+info:
+  title: Inherited pagination parameters
+  version: 1.0.0
+paths:
+  /rooms:
+    parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+    get:
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  links:
+                    type: object
+                    properties:
+                      next:
+                        type: string
