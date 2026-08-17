@@ -1,40 +1,43 @@
 # Siemens API Linter
 
 This project implements a linter reporter for the [Stoplight Spectral](https://docs.stoplight.io/docs/spectral/674b27b261c3c-overview) for API specifications.
-The ruleset has been created based on the [Siemens Xcelerator API guidelines 2.5.0](https://developer.siemens.com/guidelines/api-guidelines/rest/index.html).
+The ruleset has been created based on the [Siemens REST API guidelines](https://developer.siemens.com/guidelines/api-guidelines/rest/index.html).
 
 ## Getting started
 
 ### Directory structure
 
 - `example/`: contains a sample API spec file
-- `rulesets/`: contains the ruleset files those follow the Siemens Xcelerator API guidelines
+- `rulesets/`: contains the ruleset files those follow the Siemens REST API guidelines
 - `src/`: contains the source files for creating the linter report
 - `test/`: jest test cases for different rules in the rulesets
 
 ### Installation
 
-In order to include the rulesets and provide linting within your project, you can install the package from this project with this `@siemens/api-linter` package.
+In order to include the rulesets and provide linting within your project, install the `@siemens/api-linter` package as a development dependency:
+
+```sh
+npm install --save-dev @siemens/api-linter
+```
 
 ```json
 {
   "scripts": {
     "test": "api-linter -s reference-api-specs/openapi.yml -r reference-api-specs/.spectral.yml"
-  },
-  "devDependencies": {
-    "@siemens/api-linter": "^0.8.4"
   }
 }
 ```
 
-The `@siemens/api-linter` package includes the new Siemens REST API linter tool with html report capability.
+The `@siemens/api-linter` package includes the new Siemens REST API linter tool with HTML report capability.
 
 In order to trigger the linter on your API specifications, it provides a script to execute the linter within the `package.json` specification.
 
 ```json
+{
   "scripts": {
-      "test": "api-linter -s reference-api-specs/openapi.yml -r reference-api-specs/.spectral.yml"
+    "test": "api-linter -s reference-api-specs/openapi.yml -r reference-api-specs/.spectral.yml"
   }
+}
 ```
 
 Developers can change the spec file path with `-s` option, ruleset file path with `-r` option accordingly in the scripts.<br>
@@ -43,15 +46,17 @@ Or just remove them and set them in the command line as:<br>
 Script:
 
 ```json
+{
   "scripts": {
-      "test": "api-linter"
+    "test": "api-linter"
   }
+}
 ```
 
 Command:
 
-```groovy
-npm test -s reference-api-specs/openapi.yml -r reference-api-specs/.spectral.yml
+```sh
+npm test -- -s reference-api-specs/openapi.yml -r reference-api-specs/.spectral.yml
 ```
 
 For more options:
@@ -65,7 +70,7 @@ Options:
   -f, --failSeverity <fail severity>   test fails when met result the severity equal or higher than it (choices: "error", "warn", "info", "hint", default: warn)
   -c, --consoleSeverity <console severity> console output message for linter result no matter job failed or succeeded (choices: "error", "warn", "info", "hint", default: warn)
   -o, --outputFilename <output filename> specify the output filename with or without .html extension (default: linter-result.html)
-  -p, --jsonFile <output json file>, output json file with origin spectral result data
+  -p, --jsonFile <output json file>    output json file with origin spectral result data (default: spectral_result.json)
   -v, --apiVersioning <api versioning> the api versioning way (choices: "ignore", "url", "header", default: ignore)
   -a, --apiSecurity <authorization security> if enable authorization security (choices: "n/f/no/false/y/t/yes/true" default: n)
   --resolve enables follow external $refs (same as Spectral --resolve) (default is not enabled, i.e. external references are not resolved and ignored)
@@ -73,7 +78,7 @@ Options:
 
 A linter report will be generated according to the execution as:
 
-![Example Image](linter-report.png)
+![Example Image](https://raw.githubusercontent.com/siemens/lint/main/api-linter/linter-report.png)
 
 ### Linting within CI/CD
 
@@ -134,7 +139,7 @@ extends:
 > You can disable any rules/rulesets as you wish by [Stoplight Spectral](https://docs.stoplight.io/docs/spectral/674b27b261c3c-overview).
 
 ```yaml
-#e.g. disable spectral:oas ruleset and disable Siemens-API-[400] rules from the extended ruleset
+# e.g. disable spectral:oas ruleset and disable Siemens-API-[400] rules from the extended ruleset
 extends:
   - '@siemens/api-linter/rulesets/siemens-api.yml'
   - ['spectral:oas', 'off']
@@ -150,7 +155,7 @@ rules:
 > Then we can define the rules with `"x-dependsOn"` attribute.
 
 ```yaml
-#e.g. Siemens-API-[101.8.1] depends on Siemens-API-[101.8]
+# e.g. Siemens-API-[101.8.1] depends on Siemens-API-[101.8]
 extends:
   - '@siemens/api-linter/rulesets/siemens-api.yml'
 
