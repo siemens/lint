@@ -1,44 +1,54 @@
 {
   "name": "@siemens/api-linter",
   "version": "0.8.4",
-  "description": "A linter tool with Rulesets follow Siemens REST API Guidelines",
-  "homepage": "https://github.com/siemens/lint",
+  "description": "Linter for OpenAPI specifications following the Siemens REST API guidelines.",
+  "files": [
+    "src",
+    "rulesets",
+    "*.md"
+  ],
+  "main": "./src/extension.js",
+  "bin": {
+    "api-linter": "src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/siemens/lint.git"
+  },
   "author": {
     "name": "Siemens",
     "email": "opensource@siemens.com"
   },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+ssh://git@github.com/siemens/lint.git"
-  },
+  "homepage": "https://github.com/siemens/lint",
+  "bugs": "https://github.com/siemens/lint/issues",
   "keywords": [
     "siemens",
-    "restapi",
-    "guidelines",
-    "lint",
-    "report"
+    "lint"
   ],
-  "main": "./src/index.js",
-  "bin": {
-    "api-linter": "./src/index.js"
+  "publishConfig": {
+    "access": "public"
   },
+  "license": "MIT",
   "scripts": {
     "test": "jest",
-    "dev": "node src/index.js"
+    "dev": "node src/index.js -s example/openapi.yml -r rulesets/siemens-api.yml"
   },
   "dependencies": {
     "@stoplight/spectral-core": "^1.15.1",
-    "@stoplight/spectral-ruleset-bundler": "^1.5.2",
+    "@stoplight/spectral-functions": "^1.11.1",
+    "@stoplight/spectral-parsers": "^1.0.5",
     "@stoplight/spectral-ref-resolver": "^1.0.4",
-    "@jamietanna/spectral-test-harness": "^0.3.0",
-    "handlebars": "^4.7.7",
+    "@stoplight/spectral-ruleset-bundler": "^1.5.2",
+    "@stoplight/spectral-runtime": "^1.1.6",
+    "@stoplight/types": "^13.6.0",
     "commander": "^12.0.0",
-    "underscore": "^1.13.1",
+    "handlebars": "^4.7.7",
     "js-yaml": "^4.1.0",
-    "jsonpath": "^1.1.1"
+    "jsonpath": "^1.1.1",
+    "underscore": "^1.13.1"
   },
   "devDependencies": {
+    "@jamietanna/spectral-test-harness": "^0.3.0",
     "jest": "^29.0.0"
   }
 }

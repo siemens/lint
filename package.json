@@ -41,14 +41,16 @@
     "typescript-eslint": "8.74.0"
   },
   "scripts": {
-    "build": "rimraf dist && tsc -p eslint-plugin-defaultvalue/tsconfig.json && cpy \"./**/{package.json,*.js,.commitlintrc.js,*.mjs,*.cjs,*.yml,*.md,.prettierrc.json}\" '!{node_modules,dist,tsconfig.*}' '!**/tests/**' '!./*' ./dist/ && npm run build:copy",
-    "build:copy": "cpy \"{LICENSE.md,README.md}\" ./dist/stylelint-config-scss && cpy \"{LICENSE.md,README.md}\" ./dist/commitlint-config && cpy \"{LICENSE.md,README.md}\" ./dist/prettier-config && cpy \"{LICENSE.md,README.md}\" ./dist/eslint-config-typescript && cpy \"{LICENSE.md,README.md}\" ./dist/eslint-config-angular && cpy \"LICENSE.md\" ./dist/eslint-plugin-defaultvalue",
+    "build": "rimraf dist && tsc -p eslint-plugin-defaultvalue/tsconfig.json && cpy \"./**/{package.json,*.js,.commitlintrc.js,*.mjs,*.cjs,*.yml,*.md,.prettierrc.json,*.html}\" '!{node_modules,dist,tsconfig.*}' '!**/node_modules/**' '!**/tests/**' '!**/test/**' '!./*' ./dist/ && npm run build:copy",
+    "build:copy": "cpy \"{LICENSE.md,README.md}\" ./dist/stylelint-config-scss && cpy \"{LICENSE.md,README.md}\" ./dist/commitlint-config && cpy \"{LICENSE.md,README.md}\" ./dist/prettier-config && cpy \"{LICENSE.md,README.md}\" ./dist/eslint-config-typescript && cpy \"{LICENSE.md,README.md}\" ./dist/eslint-config-angular && cpy \"LICENSE.md\" ./dist/eslint-plugin-defaultvalue && cpy \"LICENSE.md\" ./dist/api-linter",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "lint:commit": "commitlint --from=origin/main",
     "plugin:test": "tsx --import ./eslint-plugin-defaultvalue/tests/setup-node.js --test ./eslint-plugin-defaultvalue/tests/*.test.ts",
+    "api-linter:test": "npm run test --prefix api-linter",
+    "api-linter:report": "npm run dev --prefix api-linter",
     "release": "semantic-release",
     "prepare": "husky; exit 0"
   },
