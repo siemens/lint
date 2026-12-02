@@ -18,7 +18,7 @@ test('Semantic versioning MUST be used to version individual APIs', async () => 
   const specFilePath = getSpecFilePath(path, 'semantic-versioning.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Semantic-Versioning-[2.0.0]');
@@ -32,7 +32,7 @@ test('The Major version number MUST be specified in the URI as a path segment', 
   const specFilePath = getSpecFilePath(path, '200-1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Siemens-API-[200.1]');
@@ -46,7 +46,7 @@ test('A request HTTP header e.g., Api-Version MUST be supported to allow client 
   const specFilePath = getSpecFilePath(path, '200-2.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Siemens-API-[200.2]');
@@ -60,7 +60,7 @@ test("A header with full semantic version value SHOULD be returned in the respon
   const specFilePath = getSpecFilePath(path, '201.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[201]');

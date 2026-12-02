@@ -18,7 +18,7 @@ test('API MUST use official HTTP status codes as intended', async () => {
   const specFilePath = getSpecFilePath(path, '300.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Siemens-API-[300]');
@@ -33,7 +33,7 @@ test('SHOULD only use most common HTTP status codes', async () => {
   const specFilePath = getSpecFilePath(path, '301.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     //Problem in line:35-40
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
@@ -46,7 +46,7 @@ test('SHOULD use the most specific HTTP status code when returning errors', asyn
   const specFilePath = getSpecFilePath(path, '302.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     //Problem in line:130
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
@@ -70,7 +70,7 @@ test('Error object SHOULD be represented according to the defined structure fiel
   const specFilePath = getSpecFilePath(path, '305.1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     //Problem in line:110
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
@@ -83,7 +83,7 @@ test('The error links resource object MAY contain the members: about, type', asy
   const specFilePath = getSpecFilePath(path, '305.2.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     //Problem in line:114-117
     const infos = resultsForSeverity(results, 'Information');
     expect(infos).toHaveLength(1);
@@ -96,7 +96,7 @@ test('The source object SHOULD include one of the members or be omitted: pointer
   const specFilePath = getSpecFilePath(path, '305.3.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     //Problem in line:114-117
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);

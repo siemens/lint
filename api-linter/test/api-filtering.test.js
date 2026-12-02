@@ -17,7 +17,7 @@ test('An API provider MAY NOT support more than 4 parameters at once for selecti
   const specFilePath = getSpecFilePath(path, '400.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const hints = resultsForSeverity(results, 'Hint');
     expect(hints).toHaveLength(2);
     expect(hints[0].code).toBe('Siemens-API-[400]');
@@ -31,7 +31,7 @@ test('The query parameter filter SHOULD be used to filter or query data', async 
   const specFilePath = getSpecFilePath(path, '401.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const infos = resultsForSeverity(results, 'Information');
     expect(infos).toHaveLength(0);
     assertOnlyInfos(results);
