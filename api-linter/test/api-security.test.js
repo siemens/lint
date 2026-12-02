@@ -13,7 +13,7 @@ test('No security problem test 1', async () => {
   const specFilePath = getSpecFilePath(path, 'valid.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     expect(results).toHaveLength(0);
   });
 });
@@ -23,7 +23,7 @@ test('No security problem test 2', async () => {
   const specFilePath = getSpecFilePath(path, 'invalid.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     expect(results).toHaveLength(0);
   });
 });
@@ -45,7 +45,7 @@ test('Has security problem test', async () => {
   const specFilePath = getSpecFilePath(path, 'invalid.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     expect(results).toHaveLength(1);
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);

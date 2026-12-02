@@ -18,7 +18,7 @@ test('Siemens recommends the media type application/json for exchanging data.', 
   const specFilePath = getSpecFilePath(path, '100.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const infos = resultsForSeverity(results, 'Information');
     expect(infos).toHaveLength(1);
     expect(infos[0].code).toBe('Siemens-API-[100]');
@@ -31,7 +31,7 @@ test('The root of every document SHOULD contain a JSON object', async () => {
   const specFilePath = getSpecFilePath(path, '101-1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[101.1]');
@@ -44,7 +44,7 @@ test('A response document SHOULD contain at least one of the following:data,erro
   const specFilePath = getSpecFilePath(path, '101-2.1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[101.2]-1');
@@ -57,7 +57,7 @@ test('A request document SHOULD contain at least data', async () => {
   const specFilePath = getSpecFilePath(path, '101-2.2.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[101.2]-2');
@@ -70,7 +70,7 @@ test('The data type MUST be compliant with the types defined', async () => {
   const specFilePath = getSpecFilePath(path, '101-4-1.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Siemens-API-[101.4.1]');
@@ -83,7 +83,7 @@ test('A meta object SHOULD be used to represent meta information as a JSON objec
   const specFilePath = getSpecFilePath(path, '101-7-2.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const errors = resultsForSeverity(results, 'Error');
     expect(errors).toHaveLength(1);
     expect(errors[0].code).toBe('Siemens-API-[101.7.2]');
@@ -98,7 +98,7 @@ test('Field names SHOULD use lower camel case', async () => {
   const specFilePath = getSpecFilePath(path, '101-8.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[101.8]');
@@ -111,7 +111,7 @@ test('Resource names SHOULD be in lowercase with hyphen', async () => {
   const specFilePath = getSpecFilePath(path, '101-9.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  spectral.run(document).then(results => {
+  await spectral.run(document).then(results => {
     const warnings = resultsForSeverity(results, 'Warning');
     expect(warnings).toHaveLength(1);
     expect(warnings[0].code).toBe('Siemens-API-[101.9]');
