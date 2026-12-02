@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 import { effectiveParameters } from './lib/effective-parameters.js';
-import jp from 'jsonpath';
+import { JSONPath } from 'jsonpath-plus';
+
+const query = (json, path) => JSONPath({ path, json }) ?? [];
 
 const isCollectionResponse = schema => {
-  var props = jp.query(schema, '$.properties.data');
+  var props = query(schema, '$.properties.data');
   if (props.length > 0) {
     if (props[0].type == 'array') {
       return true;
@@ -16,7 +18,7 @@ const isCollectionResponse = schema => {
 };
 
 const hasTopLink = schema => {
-  var props = jp.query(schema, '$.properties.links');
+  var props = query(schema, '$.properties.links');
   if (props.length > 0) {
     return true;
   }
@@ -72,7 +74,7 @@ export default (targetValue, options, context) => {
       followOffsetBasedStrategies(requestQueryParameters) ||
       followIndexBasedStrategies(requestQueryParameters))
   ) {
-    for (const responseSchema of jp.query(targetValue, '$.responses..schema')) {
+    for (const responseSchema of query(targetValue, '$.responses..schema')) {
       //optionA: A server MAY provide links to traverse a paginated data set
       //optionB: Pagination links SHOULD appear in the top-level links object.
       //optionC: Pagination links MUST preserve sorting and filtering.
@@ -81,7 +83,7 @@ export default (targetValue, options, context) => {
         if (isCollectionResponse(responseSchema) && !hasTopLink(responseSchema)) {
           return [{ message: 'A server MAY provide links to traverse a paginated data set' }];
         } else if (isCollectionResponse(responseSchema) && hasTopLink(responseSchema)) {
-          const linkProps = jp.query(responseSchema, '$.properties.links.properties');
+          const linkProps = query(responseSchema, '$.properties.links.properties');
           if (linkProps.filter(prob => hasPageLinkKeys(prob)).length == 0) {
             return [{ message: 'A server MAY provide links to traverse a paginated data set' }];
           }
@@ -89,7 +91,7 @@ export default (targetValue, options, context) => {
       }
       if (options == 'B') {
         if (isCollectionResponse(responseSchema) && hasTopLink(responseSchema)) {
-          const linkProps = jp.query(responseSchema, '$.properties.links.properties..properties');
+          const linkProps = query(responseSchema, '$.properties.links.properties..properties');
           if (linkProps.filter(prob => hasPageLinkKeys(prob)).length > 0) {
             return [{ message: 'Pagination links SHOULD appear in the top-level links object.' }];
           }
@@ -97,7 +99,7 @@ export default (targetValue, options, context) => {
       }
       if (options == 'D') {
         if (isCollectionResponse(responseSchema) && hasTopLink(responseSchema)) {
-          const linkProps = jp.query(responseSchema, '$.properties.links.properties');
+          const linkProps = query(responseSchema, '$.properties.links.properties');
           if (linkProps.filter(prob => hasPageLinkKeys(prob)).length > 0) {
             if (linkProps.filter(prob => notInPageKeys(prob)).length > 0) {
               return [{ message: 'Naming convention MUST be used for pagination keys.' }];

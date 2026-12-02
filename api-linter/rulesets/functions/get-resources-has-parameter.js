@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 import { effectiveParameters } from './lib/effective-parameters.js';
-import jp from 'jsonpath';
+import { JSONPath } from 'jsonpath-plus';
+
+const query = (json, path) => JSONPath({ path, json }) ?? [];
 
 const isCollectionResponse = operation =>
-  jp.query(operation, '$.responses.*..data').some(data => data?.type == 'array');
+  query(operation, '$.responses.*..data').some(data => data?.type == 'array');
 
 export default (targetValue, options, context) => {
   if (isCollectionResponse(targetValue)) {

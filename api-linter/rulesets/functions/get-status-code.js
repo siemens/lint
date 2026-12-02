@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: MIT
  */
 'use strict';
-import jp from 'jsonpath';
+import { JSONPath } from 'jsonpath-plus';
+
+const query = (json, path) => JSONPath({ path, json }) ?? [];
 
 const checkIsTypeOfOption = (schema, options) => {
-  const props = jp.query(schema, '$..*..data');
+  const props = query(schema, '$..*..data');
   if (!Array.isArray(props) || props.length === 0) {
     return false;
   }
@@ -25,7 +27,7 @@ const checkIsTypeOfOption = (schema, options) => {
 };
 
 const checkOption = (object, options) => {
-  var schemas = jp.query(object, '$..content..schema');
+  var schemas = query(object, '$..content..schema');
   var isTypeOfOption = false;
   if (Array.isArray(schemas) && schemas.length > 0) {
     schemas
