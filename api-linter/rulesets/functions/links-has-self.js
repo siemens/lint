@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: MIT
  */
 'use strict';
-import jp from 'jsonpath';
+import { JSONPath } from 'jsonpath-plus';
 
 const checkSelf = link => {
   if (link['self'] == null) {
@@ -12,14 +12,13 @@ const checkSelf = link => {
 };
 
 const assertLinkSchema = schema => {
-  const paths = jp.paths(schema, '$..*..links.properties');
+  const matches = JSONPath({ path: '$..*..links.properties', json: schema, resultType: 'all' });
 
-  for (const path of paths) {
-    if (path.some(p => p === 'relationships')) {
+  for (const { path, value } of matches) {
+    if (JSONPath.toPathArray(path).some(p => p === 'relationships')) {
       continue;
     }
-    const link = jp.value(schema, jp.stringify(path));
-    checkSelf(link);
+    checkSelf(value);
   }
 };
 
