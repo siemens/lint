@@ -1,0 +1,107 @@
+openapi: 3.0.1
+info:
+  title: Error Links Without Self Test
+  version: 1.0.0
+  description: |
+    The error object's links carry about/type members per Error Reporting rule 305.
+    They are documentation URIs, not fetchable resource links, so the self
+    requirement of Common Operations rule 800.4 must not apply to them.
+servers:
+  - url: https://api.siemens.com/example/api/v1
+paths:
+  /states:
+    get:
+      summary: Returns states
+      description: Lists the states.
+      operationId: listStates
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/State'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /targets:
+    get:
+      summary: Returns targets
+      description: Lists the targets.
+      operationId: listTargets
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/State'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        code:
+                          type: string
+                        links:
+                          type: object
+                          properties:
+                            about:
+                              type: string
+components:
+  schemas:
+    State:
+      type: object
+      properties:
+        id:
+          type: string
+    ErrorResponse:
+      type: object
+      required:
+        - errors
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Error'
+      additionalProperties: false
+    Error:
+      type: object
+      required:
+        - id
+        - code
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        links:
+          $ref: '#/components/schemas/ErrorLinks'
+      additionalProperties: false
+    ErrorLinks:
+      type: object
+      properties:
+        about:
+          type: string
+        type:
+          type: string
+      additionalProperties: false
