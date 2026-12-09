@@ -44,7 +44,7 @@
     "commander": "^15.0.0",
     "handlebars": "^4.7.7",
     "js-yaml": "^4.1.0",
-    "jsonpath-plus": "^10.4.0",
+    "jsonpath-plus": "^11.0.0",
     "underscore": "^1.13.1"
   },
   "devDependencies": {
