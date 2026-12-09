@@ -52,6 +52,17 @@ test('An API Provider MUST support fetching resource data for provided links', a
   });
 });
 
+test('Error model links (about/type) per Error Reporting rule 305 do not require a self member', async () => {
+  const specFilePath = getSpecFilePath(path, '800-4-error-links.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  await spectral.run(document).then(results => {
+    const errors = resultsForSeverity(results, 'Error');
+    expect(errors).toHaveLength(0);
+    assertOnlyErrors(results);
+  });
+});
+
 test('The POST request MUST include a single resource object as primary data', async () => {
   const specFilePath = getSpecFilePath(path, '801.yml');
   const spectral = await setupSpectral(rulesetPath);
