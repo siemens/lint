@@ -48,7 +48,7 @@
     "underscore": "^1.13.1"
   },
   "devDependencies": {
-    "@jamietanna/spectral-test-harness": "^0.3.0",
-    "jest": "^30.0.0"
+    "@jamietanna/spectral-test-harness": "0.3.0",
+    "jest": "30.5.2"
   }
 }
