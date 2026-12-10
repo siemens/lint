@@ -112,3 +112,13 @@ test('The Api-Version response header MUST contain a semantic version', async ()
     ]
   ]);
 });
+
+test('Rule 201 ignores responses keys inside examples and does not fail on null values', async () => {
+  global.apiVersioning = 'header';
+  const specFilePath = getSpecFilePath(path, '201-null-in-example.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  const warnings = results.filter(r => r.code === 'Siemens-API-[201]');
+  expect(warnings.map(w => w.path.join('.'))).toEqual(['paths./items.get.responses.200']);
+});

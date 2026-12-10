@@ -121,7 +121,7 @@ if (apiVersioning == 'url' || apiVersioning == 'header') {
     documentationUrl:
       'https://developer.siemens.com/guidelines/api-guidelines/rest/versioning.html#versioningrule201',
     severity: 'warn',
-    given: ['$.paths..responses[?(@.content)]'],
+    given: ['$.paths[*][get,put,post,delete,options,head,patch,trace].responses[?(@.content)]'],
     then: {
       function: hasSemanticVersionHeader,
       functionOptions: {

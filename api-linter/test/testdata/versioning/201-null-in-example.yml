@@ -1,0 +1,22 @@
+openapi: 3.0.1
+info:
+  title: Rule 201 with a null value below a responses key in an example
+  version: 1.0.0
+paths:
+  /items:
+    x-meta:
+      responses:
+        a: null
+    get:
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                responses:
+                  a: null
+                  b:
+                    content: hello

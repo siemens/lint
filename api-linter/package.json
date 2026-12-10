@@ -40,15 +40,15 @@
     "@stoplight/spectral-ref-resolver": "^1.0.4",
     "@stoplight/spectral-ruleset-bundler": "^1.5.2",
     "@stoplight/spectral-runtime": "^1.1.6",
-    "@stoplight/types": "^13.6.0",
-    "commander": "^12.0.0",
+    "@stoplight/types": "^14.0.0",
+    "commander": "^15.0.0",
     "handlebars": "^4.7.7",
-    "js-yaml": "^4.1.0",
-    "jsonpath-plus": "^10.4.0",
+    "js-yaml": "^5.0.0",
+    "jsonpath-plus": "^11.0.0",
     "underscore": "^1.13.1"
   },
   "devDependencies": {
-    "@jamietanna/spectral-test-harness": "^0.3.0",
-    "jest": "^29.0.0"
+    "@jamietanna/spectral-test-harness": "0.3.0",
+    "jest": "30.5.2"
   }
 }
