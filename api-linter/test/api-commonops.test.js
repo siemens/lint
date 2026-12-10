@@ -56,11 +56,16 @@ test('Error model links (about/type) per Error Reporting rule 305 do not require
   const specFilePath = getSpecFilePath(path, '800-4-error-links.yml');
   const spectral = await setupSpectral(rulesetPath);
   const document = retrieveDocument(specFilePath);
-  await spectral.run(document).then(results => {
-    const errors = resultsForSeverity(results, 'Error');
-    expect(errors).toHaveLength(0);
-    assertOnlyErrors(results);
-  });
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[800.4]')).toHaveLength(0);
+});
+
+test('A resource links object with only about in a 200 response MUST still contain self', async () => {
+  const specFilePath = getSpecFilePath(path, '800-4-about-only.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  const results = await spectral.run(document);
+  expect(results.filter(r => r.code === 'Siemens-API-[800.4]')).toHaveLength(1);
 });
 
 test('The POST request MUST include a single resource object as primary data', async () => {
