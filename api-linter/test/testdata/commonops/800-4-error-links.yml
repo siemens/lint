@@ -23,8 +23,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/State'
-        '403':
-          description: Forbidden
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
@@ -42,9 +42,9 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/State'
-        '403':
-          description: Forbidden
+                  $ref: '#/components/schemas/Target'
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
@@ -68,6 +68,11 @@ paths:
 components:
   schemas:
     State:
+      type: object
+      properties:
+        id:
+          type: string
+    Target:
       type: object
       properties:
         id:
