@@ -55,6 +55,21 @@ test('SHOULD use the most specific HTTP status code when returning errors', asyn
   });
 });
 
+test('SHOULD accept integer and quoted status codes and check inlined examples', async () => {
+  const specFilePath = getSpecFilePath(path, '302.types.yml');
+  const spectral = await setupSpectral(rulesetPath);
+  const document = retrieveDocument(specFilePath);
+  await spectral.run(document).then(results => {
+    //Problems in line:37,75,95,104,146,164,180
+    const warnings = resultsForSeverity(results, 'Warning');
+    expect(warnings).toHaveLength(7);
+    expect(warnings.every(warning => warning.code === 'Siemens-API-[302]')).toBe(true);
+    const lines = warnings.map(warning => warning.range.start.line + 1).sort((a, b) => a - b);
+    expect(lines).toEqual([37, 75, 95, 104, 146, 164, 180]);
+    assertOnlyWarnings(results);
+  });
+});
+
 test('API SHOULD report problems with an errors object', async () => {
   const specFilePath = getSpecFilePath(path, '304.yml');
   const spectral = await setupSpectral(rulesetPath);

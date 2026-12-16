@@ -1,0 +1,183 @@
+openapi: 3.0.1
+info:
+  title: Reference OpenAPI Specification
+  version: 2.0.0
+  contact:
+    name: API Guidance Team
+    url: https://example.com
+    email: opensource@siemens.com
+  description: |
+    This is a test fixture for Siemens-API-[302] status code type handling. It
+    pins that integer and quoted status values are both accepted, that codes
+    outside the guideline's most-specific list (413, 418) are flagged, and that
+    examples inlined under a response media type, as examples map or singular
+    example, are covered.
+paths:
+  /rooms:
+    get:
+      summary: Queries Rooms
+      description: |
+        Query a collection of Rooms with the request by this get action.
+      operationId: ReadRooms
+      responses:
+        '400':
+          description: errors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+              examples:
+                UriTooLong:
+                  value:
+                    errors:
+                      - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                        status: 414
+                        code: requestUriTooLong
+                        title: Request-URI Too Long
+                        detail: The provided request URI is longer than the allowed length.
+    post:
+      summary: Creates a Room
+      description: |
+        Creates a Room.
+      operationId: WriteRooms
+      responses:
+        '400':
+          description: errors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+              example:
+                errors:
+                  - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                    status: 400
+                    code: badRequest
+                    title: Bad Request
+                    detail: The provided request is malformed.
+        '409':
+          description: conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+              example:
+                errors:
+                  - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                    status: 410
+                    code: gone
+                    title: Gone
+                    detail: The requested room no longer exists.
+components:
+  examples:
+    BadRequest:
+      summary: bad request
+      value:
+        errors:
+          - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+            status: 400
+            code: badRequest
+            title: Bad Request
+            detail: The provided request is malformed.
+    ContentTooLarge:
+      summary: content too large
+      value:
+        errors:
+          - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+            status: 413
+            code: contentTooLarge
+            title: Content Too Large
+            detail: The provided content is too large.
+    IAmATeapot:
+      summary: i am a teapot
+      value:
+        errors:
+          - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+            status: 418
+            code: iAmATeapot
+            title: I'm a teapot
+            detail: The teapot refuses to brew coffee.
+    QuotedBadRequest:
+      summary: quoted bad request
+      value:
+        errors:
+          - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+            status: '400'
+            code: badRequest
+            title: Bad Request
+            detail: The provided request is malformed.
+  responses:
+    MethodNotAllowedErrors:
+      description: method not allowed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: array
+          example:
+            errors:
+              - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                status: 405
+                code: methodNotAllowed
+                title: Method Not Allowed
+                detail: This endpoint does not support the requested method.
+    GoneErrors:
+      description: gone
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: array
+          example:
+            errors:
+              - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                status: 410
+                code: gone
+                title: Gone
+                detail: The requested room no longer exists.
+    GoneResourceErrors:
+      description: gone resource
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: array
+          examples:
+            RoomGone:
+              value:
+                errors:
+                  - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                    status: 410
+                    code: gone
+                    title: Gone
+                    detail: The requested room no longer exists.
+    NullStatusErrors:
+      description: null status
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: array
+          example:
+            errors:
+              - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
+                status: ~
+                code: gone
+                title: Gone
+                detail: The requested room no longer exists.
