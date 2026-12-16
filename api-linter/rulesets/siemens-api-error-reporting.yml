@@ -1,3 +1,6 @@
+functions:
+  - status-code-enumeration
+
 rules:
   Siemens-API-[300]:
     message: '{{property}} is not using an official response code'
@@ -114,29 +117,34 @@ rules:
           - default
 
   Siemens-API-[302]:
-    message: '{{property}} is not using most specific HTTP status code for error'
+    message: '{{value}} is not using most specific HTTP status code for error'
     description: API SHOULD use the most specific HTTP status code when returning information about the request processing state or reported error situations
     documentationUrl: https://developer.siemens.com/guidelines/api-guidelines/rest/error.html#errorreportingrule302
     severity: warn
-    given: $.components.examples..*.errors.*.status
+    given:
+      - $.components.examples..*.errors.*.status
+      - $.components.responses[*].content[*].examples[*].value.errors[*].status
+      - $.components.responses[*].content[*].example.errors[*].status
+      - $.paths[*][*].responses[*].content[*].examples[*].value.errors[*].status
+      - $.paths[*][*].responses[*].content[*].example.errors[*].status
     then:
-      function: enumeration
+      function: status-code-enumeration
       functionOptions:
         values:
-          - '400'
-          - '401'
-          - '403'
-          - '404'
-          - '405'
-          - '406'
-          - '408'
-          - '409'
-          - '412'
-          - '415'
-          - '429'
-          - '500'
-          - '501'
-          - '503'
+          - 400
+          - 401
+          - 403
+          - 404
+          - 405
+          - 406
+          - 408
+          - 409
+          - 412
+          - 415
+          - 429
+          - 500
+          - 501
+          - 503
 
   Siemens-API-[304]:
     message: 'API SHOULD report problems with an errors object'

@@ -96,9 +96,9 @@ components:
                 description: Unique identifier for this particular occurrence of the error.
                 example: df873142-804e-4146-8956-02682c20d23d
               status:
-                type: string
+                type: integer
                 description: HTTP status code applicable to this error.
-                example: '423'
+                example: 423
               code:
                 type: string
                 description: Unique identifier for this type of error.
@@ -127,7 +127,7 @@ components:
       value:
         errors:
           - id: 5fa91094-7caf-4ce7-85f5-25f7d883a7d4
-            status: '421'
+            status: 421
             code: forbidden
             title: Forbidden
             detail: The provided authorization means did not contain suitable permissions.
