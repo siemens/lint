@@ -13,7 +13,7 @@
   schedule: ["before 7am on Wednesday"],
   timezone: "Etc/UTC",
   constraints: {
-    npm: "<12"
+    npm: "<13"
   },
   packageRules: [
     {
